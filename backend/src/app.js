@@ -1,5 +1,7 @@
 const express = require('express');
 const cors = require('cors');
+const { notFound, errorHandler } = require('./middlewares/errorHandler');
+const authRoutes = require('./routes/auth.routes');
 
 const app = express();
 
@@ -10,6 +12,11 @@ app.get('/api/v1/health', (req, res) => {
   res.json({ ok: true, app: 'RaiTEC API' });
 });
 
-// Aquí se registrarán las rutas de cada módulo, bajo /api/v1
+// Rutas de cada módulo, bajo /api/v1
+app.use('/api/v1/auth', authRoutes);
+
+// Siempre al final: ruta no encontrada y manejador de errores
+app.use(notFound);
+app.use(errorHandler);
 
 module.exports = app;
