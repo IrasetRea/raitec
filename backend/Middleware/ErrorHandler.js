@@ -1,38 +1,33 @@
 
-const mensajes = {
-  400: 'Bad request',
-  401: 'Unauthorized',
-  409: 'Conflict',
+function notFound(req, res){
+    res.status(404).json({message: `Ruta ${req.originalUrl} no encontrada`});
+
 }
 
 function errorHandler(err, req, res, next) {
-if(err.name === 'CastError'){//condicion para evitar ID's duplicados
+  if (err.name === 'CastError') {
     err.statusCode = 400;
-    err.message = 'datos invalidos';
+    err.message = 'Bad Request';
   }
 
-if (err.name === 'JsonWebTokenError' || err.name === 'TokenExpiredError') {//condicion para evitar token que ya expiro o que no es valido
+  if (err.name === 'JsonWebTokenError' || err.name === 'TokenExpiredError') {
     err.statusCode = 401;
-    err.message = 'credenciales invalidas';
+    err.message = 'Credenciales invalidas';
   }
 
-if (err.code === 11000) {//el codigo 11000 es un valor devuelto por mongoose cuando se intenta insertar un registro que ya existe
+  if (err.code === 11000) {
     err.statusCode = 409;
     err.message = 'El registro ya existe';
   }
 
-const statusCode = err.statusCode || 500;//si no se especifica un codigo de error, se asigna 500 por defecto
-  const message = err.message || mensajes[statusCode] || 'Internal server error';
+  const statusCode = err.statusCode || err.status || 500;
+  const message = err.message || 'Error interno del servidor';
 
   res.status(statusCode).json({
     ok: false,
     status: statusCode,
     mensaje: message,
-    ...(err.detalles && { detalles: err.detalles }),
   });
 }
 
-module.exports = errorHandler;
-
-
-
+module.exports = { notFound, errorHandler };
