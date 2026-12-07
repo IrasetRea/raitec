@@ -9,8 +9,8 @@ const reserva = new mongoose.Schema(//schema sirve asiganrle formato a bases de 
     
   },
   {
-    timestamps: true,//timestamps sirve para crear campos de fecha de creacion y actualizacion automaticamente
-    versionKey: false,//versionKey sirve para desactivar el campo __v que se crea automaticamente en mongoose
+    timestamps: true,// campos de fecha de creacion y actualizacion automaticamente
+    versionKey: false,//versionKey desactiva el campo __v dentro de mongodb
 });
 
 module.exports = mongoose.model('Reserva', reserva);
