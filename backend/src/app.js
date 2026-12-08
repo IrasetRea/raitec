@@ -4,6 +4,8 @@ const { notFound, errorHandler } = require('./middlewares/errorHandler');
 const authRoutes = require('./routes/auth.routes');
 const vehiculoRoutes = require('./routes/vehiculo.routes');
 const viajeRoutes = require('./routes/viaje.routes');
+const usuarioRoutes = require('./routes/usuario.routes');
+const calificacionRoutes = require('./routes/calificacion.routes');
 
 const app = express();
 
@@ -18,6 +20,8 @@ app.get('/api/v1/health', (req, res) => {
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/vehiculos', vehiculoRoutes);
 app.use('/api/v1/viajes', viajeRoutes);
+app.use('/api/v1/usuarios', usuarioRoutes);
+app.use('/api/v1/calificaciones', calificacionRoutes);
 
 // Siempre al final: ruta no encontrada y manejador de errores
 app.use(notFound);
