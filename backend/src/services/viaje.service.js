@@ -114,11 +114,14 @@ async function crearViaje(datos) {
   return obtenerViajePorId(nuevo._id);
 }
 
-async function actualizarViaje(id, datos) {
+async function actualizarViaje(id, datos, usuarioId) {
   validarId(id);
   const viaje = await Viaje.findById(id);
   if (!viaje) {
     throw httpError(404, 'Viaje no encontrado');
+  }
+  if (usuarioId && String(viaje.conductor) !== String(usuarioId)) {
+    throw httpError(403, 'Solo el conductor puede editar este viaje');
   }
 
   if (datos.vehiculo) {
@@ -136,11 +139,14 @@ async function actualizarViaje(id, datos) {
   return obtenerViajePorId(viaje._id);
 }
 
-async function cambiarEstadoViaje(id, nuevoEstado) {
+async function cambiarEstadoViaje(id, nuevoEstado, usuarioId) {
   validarId(id);
   const viaje = await Viaje.findById(id);
   if (!viaje) {
     throw httpError(404, 'Viaje no encontrado');
+  }
+  if (usuarioId && String(viaje.conductor) !== String(usuarioId)) {
+    throw httpError(403, 'Solo el conductor puede cambiar el estado de este viaje');
   }
 
   if (['finalizado', 'cancelado'].includes(viaje.estado)) {
@@ -157,14 +163,24 @@ async function cambiarEstadoViaje(id, nuevoEstado) {
     );
   }
 
+  if (nuevoEstado === 'finalizado' && mongoose.models.Reserva) {
+    await mongoose.models.Reserva.updateMany(
+      { viaje: id, estado: 'activa' },
+      { estado: 'completada' }
+    );
+  }
+
   return obtenerViajePorId(viaje._id);
 }
 
-async function eliminarViaje(id) {
+async function eliminarViaje(id, usuarioId) {
   validarId(id);
   const viaje = await Viaje.findById(id);
   if (!viaje) {
     throw httpError(404, 'Viaje no encontrado');
+  }
+  if (usuarioId && String(viaje.conductor) !== String(usuarioId)) {
+    throw httpError(403, 'Solo el conductor puede eliminar este viaje');
   }
 
   if (mongoose.models.Reserva) {

@@ -21,7 +21,7 @@ async function obtenerPorId(req, res, next) {
 
 async function crear(req, res, next) {
   try {
-    const propietario = req.user?.id || req.body.propietario;
+    const propietario = req.user?.id || req.user?._id || req.body.propietario;
     if (!propietario) {
       return next(httpError(400, 'El propietario es obligatorio'));
     }
@@ -34,7 +34,8 @@ async function crear(req, res, next) {
 
 async function actualizar(req, res, next) {
   try {
-    const vehiculo = await vehiculoService.actualizarVehiculo(req.params.id, req.body);
+    const usuarioId = req.user?.id || req.user?._id;
+    const vehiculo = await vehiculoService.actualizarVehiculo(req.params.id, req.body, usuarioId);
     res.json(vehiculo);
   } catch (err) {
     next(err);
@@ -43,7 +44,8 @@ async function actualizar(req, res, next) {
 
 async function eliminar(req, res, next) {
   try {
-    const resultado = await vehiculoService.eliminarVehiculo(req.params.id);
+    const usuarioId = req.user?.id || req.user?._id;
+    const resultado = await vehiculoService.eliminarVehiculo(req.params.id, usuarioId);
     res.json(resultado);
   } catch (err) {
     next(err);

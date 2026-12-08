@@ -21,7 +21,7 @@ async function obtenerPorId(req, res, next) {
 
 async function crear(req, res, next) {
   try {
-    const conductor = req.user?.id || req.body.conductor;
+    const conductor = req.user?.id || req.user?._id || req.body.conductor;
     if (!conductor) {
       return next(httpError(400, 'El conductor es obligatorio'));
     }
@@ -34,7 +34,8 @@ async function crear(req, res, next) {
 
 async function actualizar(req, res, next) {
   try {
-    const viaje = await viajeService.actualizarViaje(req.params.id, req.body);
+    const usuarioId = req.user?.id || req.user?._id;
+    const viaje = await viajeService.actualizarViaje(req.params.id, req.body, usuarioId);
     res.json(viaje);
   } catch (err) {
     next(err);
@@ -43,7 +44,8 @@ async function actualizar(req, res, next) {
 
 async function cambiarEstado(req, res, next) {
   try {
-    const viaje = await viajeService.cambiarEstadoViaje(req.params.id, req.body.estado);
+    const usuarioId = req.user?.id || req.user?._id;
+    const viaje = await viajeService.cambiarEstadoViaje(req.params.id, req.body.estado, usuarioId);
     res.json(viaje);
   } catch (err) {
     next(err);
@@ -52,7 +54,8 @@ async function cambiarEstado(req, res, next) {
 
 async function eliminar(req, res, next) {
   try {
-    const resultado = await viajeService.eliminarViaje(req.params.id);
+    const usuarioId = req.user?.id || req.user?._id;
+    const resultado = await viajeService.eliminarViaje(req.params.id, usuarioId);
     res.json(resultado);
   } catch (err) {
     next(err);
