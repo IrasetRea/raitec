@@ -1,23 +1,19 @@
-const joi  = require('joi');
+const Joi  = require('joi');
 
-const objectIdPattern = /^[0-9a-fA-F]{24}$/;// Expresión regular para validar ObjectId de MongoDB
+const objectIdPattern = Joi.string().hex().length(24);// Expresión regular para validar ObjectId de MongoDB
 
 const crearReservaSchema = Joi.object({
-  viaje: Joi.string().pattern(objectIdPattern).required().messages({
-    'string.pattern.base': 'El ID del viaje no es válido',
-    'any.required': 'El campo viaje es obligatorio',
+  viaje: objectId.required().messages({
+    'string.hex': 'El ID del viaje no es válido',
+    'string.length': 'El ID del viaje no es válido',
+    'any.required': 'El viaje es obligatorio',
   }),
-  pasajero: Joi.string().pattern(objectIdPattern).required().messages({
-    'string.pattern.base': 'El ID del pasajero no es válido',
-    'any.required': 'El campo pasajero es obligatorio',
-  }),
-  estado: Joi.string().valid('pendiente', 'confirmada', 'cancelada').optional(),
 });
 
 const actualizarReservaSchema = Joi.object({
-  estado: Joi.string().valid('pendiente', 'confirmada', 'cancelada').required().messages({
-    'any.only': 'El estado debe ser pendiente, confirmada o cancelada',
-    'any.required': 'El campo estado es obligatorio',
+  estado: Joi.string().valid('cancelada').required().messages({
+    'any.only': 'Solo se puede cambiar el estado a cancelada',
+    'any.required': 'El estado es obligatorio',
   }),
 });
 
