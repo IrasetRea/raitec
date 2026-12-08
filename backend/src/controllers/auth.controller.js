@@ -1,4 +1,5 @@
 const authService = require('../services/auth.service');
+const usuarioService = require('../services/usuario.service');
 
 // POST /api/v1/auth/registro
 async function registrar(req, res) {
@@ -12,4 +13,11 @@ async function login(req, res) {
   res.json(resultado);
 }
 
-module.exports = { registrar, login };
+// GET /api/v1/auth/me  (con sesión)
+// El frontend lo usa al recargar la página para saber quién está conectado
+async function perfil(req, res) {
+  const usuario = await usuarioService.obtenerPorId(req.user.id);
+  res.json(usuario);
+}
+
+module.exports = { registrar, login, perfil };

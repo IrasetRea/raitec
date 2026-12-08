@@ -1,6 +1,7 @@
 const express = require('express');
 const viajeController = require('../controllers/viaje.controller');
 const validate = require('../middlewares/validate');
+const requireAuth = require('../middlewares/auth');
 const {
   crearViajeSchema,
   actualizarViajeSchema,
@@ -11,9 +12,9 @@ const router = express.Router();
 
 router.get('/', viajeController.listar);
 router.get('/:id', viajeController.obtenerPorId);
-router.post('/', validate(crearViajeSchema), viajeController.crear);
-router.patch('/:id', validate(actualizarViajeSchema), viajeController.actualizar);
-router.patch('/:id/estado', validate(cambiarEstadoViajeSchema), viajeController.cambiarEstado);
-router.delete('/:id', viajeController.eliminar);
+router.post('/', requireAuth, validate(crearViajeSchema), viajeController.crear);
+router.patch('/:id', requireAuth, validate(actualizarViajeSchema), viajeController.actualizar);
+router.patch('/:id/estado', requireAuth, validate(cambiarEstadoViajeSchema), viajeController.cambiarEstado);
+router.delete('/:id', requireAuth, viajeController.eliminar);
 
 module.exports = router;
