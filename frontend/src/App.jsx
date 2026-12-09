@@ -22,7 +22,8 @@ export default function App() {
         <Route path="/viajes/:id" element={<ViajeDetailPage />} />
         <Route path="/viajes/:id/editar" element={<ViajeFormPage />} />
         <Route path="/vehiculos" element={<VehiculosPage />} />
-        <Route path="*" element={<NotFoundPage />} />
+        <Route path="/mis-reservas" element={<MisReservas />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   );
