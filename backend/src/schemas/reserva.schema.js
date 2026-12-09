@@ -1,6 +1,6 @@
-const Joi  = require('joi');
+const Joi = require('joi');
 
-const objectIdPattern = Joi.string().hex().length(24);// Expresión regular para validar ObjectId de MongoDB
+const objectId = Joi.string().hex().length(24);
 
 const crearReservaSchema = Joi.object({
   viaje: objectId.required().messages({
