@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import {
   obtenerMisReservas,
   cancelarReserva,
@@ -9,22 +10,16 @@ import { Cargando, MensajeError, SinResultados } from '../components/EstadoVista
 import BotonWhatsApp from '../components/BotonWhatsApp';
 
 export default function MisReservas() {
+  const { usuario } = useAuth();
+  const userId = usuario?._id || usuario?.id;
+
   const [reservas, setReservas] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   const [procesandoId, setProcesandoId] = useState(null);
 
-  // Obtiene el usuario guardado en localStorage (ajusta a useAuth() si tus compañeros usan Context)
-  const usuarioGuardado = JSON.parse(localStorage.getItem('user') || 'null');
-  const userId = usuarioGuardado?.id || usuarioGuardado?._id;
-
   const cargarReservas = async () => {
-    if (!userId) {
-      setError('Inicia sesión para ver tus reservas.');
-      setCargando(false);
-      return;
-    }
-
+    if (!userId) return;
     try {
       setCargando(true);
       setError('');
@@ -119,7 +114,7 @@ export default function MisReservas() {
                       {reserva.estado}
                     </span>
                     <span className="text-xs text-slate-500">
-                      {viaje.fecha ? new Date(viaje.fecha).toLocaleDateString('es-MX') : ''} · {viaje.horaSalida}
+                      {viaje.fecha ? new Date(viaje.fecha).toLocaleDateString('es-MX', { timeZone: 'UTC' }) : ''} · {viaje.horaSalida}
                     </span>
                   </div>
 

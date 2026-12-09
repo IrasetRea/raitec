@@ -1,14 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { cambiarEstadoViaje, eliminarViaje, obtenerViaje } from '../services/viajes.service';
+import { useAuth } from '../context/AuthContext';
+import { crearReserva } from '../services/reservas.service';
 
 export default function ViajeDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { usuario } = useAuth();
+
   const [viaje, setViaje] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   const [mensajeAccion, setMensajeAccion] = useState('');
+  const [reservando, setReservando] = useState(false);
+  const [errorReserva, setErrorReserva] = useState('');
 
   useEffect(() => {
     let activo = true;
@@ -27,6 +33,19 @@ export default function ViajeDetailPage() {
     cargar();
     return () => { activo = false; };
   }, [id]);
+
+  const handleApartar = async () => {
+    try {
+      setReservando(true);
+      setErrorReserva('');
+      await crearReserva(viaje._id || id);
+      navigate('/mis-reservas');
+    } catch (err) {
+      setErrorReserva(err.message || 'No se pudo apartar el lugar.');
+    } finally {
+      setReservando(false);
+    }
+  };
 
   async function handleEstado(nuevoEstado) {
     setMensajeAccion('');
@@ -54,6 +73,14 @@ export default function ViajeDetailPage() {
   if (error) return <p style={{ padding: '1.5rem', color: 'crimson' }}>{error}</p>;
   if (!viaje) return <p style={{ padding: '1.5rem' }}>Viaje no encontrado.</p>;
 
+  const conductorId = viaje.conductor?._id || viaje.conductor || viaje.conductorId;
+  const usuarioId = usuario?._id || usuario?.id;
+  const puedeReservar =
+    Boolean(usuarioId) &&
+    String(conductorId) !== String(usuarioId) &&
+    viaje.estado === 'programado' &&
+    viaje.lugaresDisponibles > 0;
+
   return (
     <section style={{ padding: '1.5rem', maxWidth: '700px', margin: '0 auto' }}>
       <Link to="/viajes">← Volver al listado</Link>
@@ -64,6 +91,21 @@ export default function ViajeDetailPage() {
       <p><strong>Estado:</strong> {viaje.estado}</p>
       <p><strong>Conductor:</strong> {viaje.conductorNombre} ({viaje.conductorTelefono})</p>
       <p><strong>Vehículo:</strong> {viaje.vehiculoEtiqueta}</p>
+
+      {errorReserva && <p style={{ color: 'crimson' }}>{errorReserva}</p>}
+
+      {puedeReservar && (
+        <div style={{ margin: '1rem 0' }}>
+          <button
+            type="button"
+            onClick={handleApartar}
+            disabled={reservando}
+            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+          >
+            {reservando ? 'Apartando lugar...' : 'Apartar lugar'}
+          </button>
+        </div>
+      )}
 
       {mensajeAccion && <p style={{ color: 'crimson' }}>{mensajeAccion}</p>}
 
