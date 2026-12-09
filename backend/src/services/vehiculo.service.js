@@ -55,11 +55,14 @@ async function crearVehiculo(datos) {
   return nuevo.populate('propietario', 'nombre correo telefono carrera');
 }
 
-async function actualizarVehiculo(id, datos) {
+async function actualizarVehiculo(id, datos, usuarioId) {
   validarId(id);
   const vehiculo = await Vehiculo.findById(id);
   if (!vehiculo) {
     throw httpError(404, 'Vehículo no encontrado');
+  }
+  if (usuarioId && String(vehiculo.propietario) !== String(usuarioId)) {
+    throw httpError(403, 'Solo el dueño puede editar este vehículo');
   }
 
   if (datos.placas && datos.placas.toUpperCase() !== vehiculo.placas) {
@@ -74,11 +77,14 @@ async function actualizarVehiculo(id, datos) {
   return vehiculo.populate('propietario', 'nombre correo telefono carrera');
 }
 
-async function eliminarVehiculo(id) {
+async function eliminarVehiculo(id, usuarioId) {
   validarId(id);
   const vehiculo = await Vehiculo.findById(id);
   if (!vehiculo) {
     throw httpError(404, 'Vehículo no encontrado');
+  }
+  if (usuarioId && String(vehiculo.propietario) !== String(usuarioId)) {
+    throw httpError(403, 'Solo el dueño puede eliminar este vehículo');
   }
 
   const viajesActivos = await Viaje.countDocuments({
