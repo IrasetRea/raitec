@@ -1,11 +1,12 @@
 require('dotenv').config();
-const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
+const connectDB = require('./config/db');
 
 const Usuario = require('./models/usuario.model');
 const Vehiculo = require('./models/vehiculo.model');
 const Viaje = require('./models/viaje.model');
 const Reserva = require('./models/reserva.model');
+const Calificacion = require('./models/calificacion.model');
 
 const destinosBase = [
   { origen: 'Centro San Francisco del Rincón', destino: 'ITSP (Tecnológico de Purísima)', horaSalida: '06:30', precio: 25 },
@@ -22,10 +23,11 @@ const destinosBase = [
 
 async function ejecutarSeed() {
   try {
-    await mongoose.connect(process.env.MONGODB_URI);
+    await connectDB();
     console.log('Conectado a MongoDB...');
 
     await Promise.all([
+      Calificacion.deleteMany({}),
       Reserva.deleteMany({}),
       Viaje.deleteMany({}),
       Vehiculo.deleteMany({}),
@@ -37,6 +39,7 @@ async function ejecutarSeed() {
     const usuarios = await Usuario.insertMany([
       {
         nombre: 'Cinthia Paola García',
+        numeroControl: '23110341',
         correo: 'cinthia@raitec.edu.mx',
         password: passwordHash,
         carrera: 'Ingeniería Informática',
@@ -44,6 +47,7 @@ async function ejecutarSeed() {
       },
       {
         nombre: 'Guadalupe Iraset Rea',
+        numeroControl: '21110001',
         correo: 'guadalupe@raitec.edu.mx',
         password: passwordHash,
         carrera: 'Ingeniería Informática',
@@ -51,6 +55,7 @@ async function ejecutarSeed() {
       },
       {
         nombre: 'Damian Hernández',
+        numeroControl: '21110002',
         correo: 'damian@raitec.edu.mx',
         password: passwordHash,
         carrera: 'Ingeniería Informática',
@@ -58,6 +63,7 @@ async function ejecutarSeed() {
       },
       {
         nombre: 'Luis Emmanuel Carreón',
+        numeroControl: '21110003',
         correo: 'luis@raitec.edu.mx',
         password: passwordHash,
         carrera: 'Ingeniería en Sistemas Automotrices',
@@ -70,37 +76,33 @@ async function ejecutarSeed() {
         propietario: usuarios[0]._id,
         marca: 'Nissan',
         modelo: 'Versa',
-        anio: 2020,
         color: 'Blanco',
         placas: 'GTO-101-A',
-        capacidad: 4,
+        numeroAsientos: 4,
       },
       {
         propietario: usuarios[1]._id,
         marca: 'Chevrolet',
         modelo: 'Aveo',
-        anio: 2019,
         color: 'Gris',
         placas: 'GTO-202-B',
-        capacidad: 4,
+        numeroAsientos: 4,
       },
       {
         propietario: usuarios[2]._id,
         marca: 'Volkswagen',
         modelo: 'Vento',
-        anio: 2021,
         color: 'Azul',
         placas: 'GTO-303-C',
-        capacidad: 4,
+        numeroAsientos: 4,
       },
       {
         propietario: usuarios[3]._id,
         marca: 'Kia',
         modelo: 'Rio',
-        anio: 2022,
         color: 'Rojo',
         placas: 'GTO-404-D',
-        capacidad: 4,
+        numeroAsientos: 4,
       },
     ]);
 
@@ -119,17 +121,21 @@ async function ejecutarSeed() {
         fecha: fechaViaje,
         horaSalida: ruta.horaSalida,
         precio: ruta.precio,
-        lugaresDisponibles: (i % 3) + 2, // entre 2 y 4 lugares
+        lugaresDisponibles: (i % 3) + 2, 
         estado: 'programado',
       };
     });
 
     const viajesCreados = await Viaje.insertMany(viajesData);
 
-    // Creamos 2 reservas activas de ejemplo (sin que el conductor reserve su propio viaje)
     await Reserva.insertMany([
       { viaje: viajesCreados[0]._id, pasajero: usuarios[1]._id, estado: 'activa' },
       { viaje: viajesCreados[1]._id, pasajero: usuarios[2]._id, estado: 'activa' },
+    ]);
+
+    await Promise.all([
+      Viaje.findByIdAndUpdate(viajesCreados[0]._id, { $inc: { lugaresDisponibles: -1 } }),
+      Viaje.findByIdAndUpdate(viajesCreados[1]._id, { $inc: { lugaresDisponibles: -1 } }),
     ]);
 
     console.log('Seed completado: 4 usuarios, 4 vehículos, 20 viajes y 2 reservas creados.');
