@@ -18,23 +18,28 @@ export default function MisReservas() {
   const [error, setError] = useState('');
   const [procesandoId, setProcesandoId] = useState(null);
 
-  const cargarReservas = async () => {
-    if (!userId) return;
-    try {
-      setCargando(true);
-      setError('');
-      const lista = await obtenerMisReservas(userId);
-      setReservas(lista);
-    } catch (err) {
-      setError(err.message || 'No se pudieron cargar tus reservas.');
-    } finally {
-      setCargando(false);
-    }
-  };
+  // "recarga" cambia cuando cancelamos una reserva, así se vuelve a pedir la lista
+  const [recarga, setRecarga] = useState(0);
 
   useEffect(() => {
+    if (!userId) return;
+    let activo = true;
+    async function cargarReservas() {
+      try {
+        const lista = await obtenerMisReservas(userId);
+        if (activo) {
+          setReservas(lista);
+          setError('');
+        }
+      } catch (err) {
+        if (activo) setError(err.message || 'No se pudieron cargar tus reservas.');
+      } finally {
+        if (activo) setCargando(false);
+      }
+    }
     cargarReservas();
-  }, [userId]);
+    return () => { activo = false; };
+  }, [userId, recarga]);
 
   const handleCancelar = async (reservaId) => {
     if (!window.confirm('¿Seguro que deseas cancelar esta reserva? El lugar volverá a quedar disponible.')) {
@@ -44,7 +49,7 @@ export default function MisReservas() {
       setProcesandoId(reservaId);
       setError('');
       await cancelarReserva(reservaId);
-      await cargarReservas();
+      setRecarga((n) => n + 1);
     } catch (err) {
       setError(err.message || 'Error al cancelar la reserva.');
     } finally {
@@ -87,7 +92,7 @@ export default function MisReservas() {
         </Link>
       </div>
 
-      <MensajeError error={error} onReintentar={cargarReservas} />
+      <MensajeError error={error} onReintentar={() => setRecarga((n) => n + 1)} />
 
       {cargando ? (
         <Cargando mensaje="Cargando tus reservas..." />
@@ -154,6 +159,11 @@ export default function MisReservas() {
                     </>
                   )}
 
+                  {reserva.estado === 'completada' && viaje._id && (
+                    <Link to={`/viajes/${viaje._id}/calificar`} className="rounded-lg bg-amber-500 px-3 py-2 text-sm font-medium text-white hover:bg-amber-600 hover:no-underline">
+                      Calificar viaje
+                    </Link>
+                  )}
                   {reserva.estado !== 'activa' && (
                     <button
                       disabled={procesandoId === reserva._id}
