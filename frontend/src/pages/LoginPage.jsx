@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-
-const caja = { padding: '1.5rem', maxWidth: '420px', margin: '0 auto' };
-const campo = { display: 'flex', flexDirection: 'column', gap: '0.25rem', marginBottom: '0.75rem' };
+import { alertaError, botonPrincipal, campo, etiqueta, tarjeta } from '../components/ui';
 
 export default function LoginPage() {
   const { usuario, login } = useAuth();
@@ -42,25 +40,33 @@ export default function LoginPage() {
   }
 
   return (
-    <section style={caja}>
-      <h2>Iniciar sesión</h2>
-      <form onSubmit={enviar} noValidate>
-        <label style={campo}>
-          Correo
-          <input type="email" name="correo" value={form.correo} onChange={cambiar} autoComplete="email" />
-        </label>
-        <label style={campo}>
-          Contraseña
-          <input type="password" name="password" value={form.password} onChange={cambiar} autoComplete="current-password" />
-        </label>
+    <section className="mx-auto max-w-md px-4 py-10">
+      <div className={tarjeta}>
+        <h1 className="text-2xl font-bold text-slate-800">Iniciar sesión</h1>
+        <p className="mt-1 text-sm text-slate-500">Entra para publicar viajes o apartar tu lugar.</p>
 
-        {error && <p style={{ color: 'crimson' }}>{error}</p>}
+        <form onSubmit={enviar} noValidate className="mt-6 space-y-4">
+          <div>
+            <label htmlFor="correo" className={etiqueta}>Correo</label>
+            <input id="correo" type="email" name="correo" value={form.correo} onChange={cambiar} autoComplete="email" className={campo} />
+          </div>
+          <div>
+            <label htmlFor="password" className={etiqueta}>Contraseña</label>
+            <input id="password" type="password" name="password" value={form.password} onChange={cambiar} autoComplete="current-password" className={campo} />
+          </div>
 
-        <button type="submit" disabled={enviando}>
-          {enviando ? 'Entrando...' : 'Entrar'}
-        </button>
-      </form>
-      <p>¿No tienes cuenta? <Link to="/registro">Regístrate</Link></p>
+          {error && <p role="alert" className={alertaError}>{error}</p>}
+
+          <button type="submit" disabled={enviando} className={botonPrincipal}>
+            {enviando ? 'Entrando...' : 'Entrar'}
+          </button>
+        </form>
+
+        <p className="mt-6 text-center text-sm text-slate-600">
+          ¿No tienes cuenta?{' '}
+          <Link to="/registro" className="font-medium text-indigo-600 hover:underline">Regístrate</Link>
+        </p>
+      </div>
     </section>
   );
 }

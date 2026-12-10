@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { actualizarUsuario, listarCalificacionesRecibidas } from '../services/usuarios.service';
+import { Cargando, MensajeError, SinResultados } from '../components/EstadoVista';
+import Estrellas from '../components/Estrellas';
+import { alertaError, alertaExito, botonSecundario, campo, etiqueta, tarjeta } from '../components/ui';
 
-const caja = { padding: '1.5rem', maxWidth: '700px', margin: '0 auto' };
-const campo = { display: 'flex', flexDirection: 'column', gap: '0.25rem', marginBottom: '0.75rem' };
-const tarjeta = { border: '1px solid #ddd', borderRadius: '8px', padding: '0.75rem', marginBottom: '0.5rem' };
-
-function estrellas(n) {
-  return '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
+function Dato({ titulo, valor }) {
+  return (
+    <div>
+      <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">{titulo}</dt>
+      <dd className="text-sm text-slate-800">{valor}</dd>
+    </div>
+  );
 }
 
 export default function PerfilPage() {
@@ -51,6 +55,10 @@ export default function PerfilPage() {
 
   async function guardar(e) {
     e.preventDefault();
+    if (form.nombre.trim().length < 3) {
+      setMensaje({ texto: 'El nombre debe tener al menos 3 caracteres', error: true });
+      return;
+    }
     if (!/^\d{10}$/.test(form.telefono)) {
       setMensaje({ texto: 'El teléfono debe tener 10 dígitos', error: true });
       return;
@@ -66,72 +74,105 @@ export default function PerfilPage() {
   }
 
   return (
-    <section style={caja}>
-      <h2>Mi perfil</h2>
+    <section className="mx-auto max-w-3xl space-y-6 px-4 py-8">
+      <h1 className="text-2xl font-bold text-slate-800">Mi perfil</h1>
 
-      {!editando ? (
-        <div style={tarjeta}>
-          <p><strong>{usuario.nombre}</strong></p>
-          <p>Número de control: {usuario.numeroControl}</p>
-          <p>Correo: {usuario.correo}</p>
-          <p>Teléfono: {usuario.telefono}</p>
-          <p>Carrera: {usuario.carrera}</p>
-          <p>
-            Calificación: {estrellas(usuario.calificacionPromedio)} {usuario.calificacionPromedio}
-            {' '}({usuario.totalCalificaciones} calificaciones)
-          </p>
-          <button type="button" onClick={abrirEdicion}>Editar perfil</button>
-        </div>
-      ) : (
-        <form onSubmit={guardar} style={tarjeta} noValidate>
-          <label style={campo}>
-            Nombre
-            <input value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} />
-          </label>
-          <label style={campo}>
-            Teléfono
-            <input
-              value={form.telefono}
-              inputMode="numeric"
-              maxLength={10}
-              onChange={(e) => setForm({ ...form, telefono: e.target.value })}
-            />
-          </label>
-          <label style={campo}>
-            Carrera
-            <input value={form.carrera} onChange={(e) => setForm({ ...form, carrera: e.target.value })} />
-          </label>
-          <div style={{ display: 'flex', gap: '0.5rem' }}>
-            <button type="submit">Guardar</button>
-            <button type="button" onClick={() => setEditando(false)}>Cancelar</button>
+      <div className={tarjeta}>
+        {!editando ? (
+          <>
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-semibold text-slate-800">{usuario.nombre}</h2>
+                <p className="mt-1 flex items-center gap-2 text-sm text-slate-600">
+                  <Estrellas valor={usuario.calificacionPromedio} />
+                  {usuario.calificacionPromedio} · {usuario.totalCalificaciones} calificaciones
+                </p>
+              </div>
+              <button type="button" onClick={abrirEdicion} className={botonSecundario}>Editar perfil</button>
+            </div>
+            <dl className="mt-5 grid gap-4 sm:grid-cols-2">
+              <Dato titulo="Número de control" valor={usuario.numeroControl} />
+              <Dato titulo="Correo" valor={usuario.correo} />
+              <Dato titulo="Teléfono" valor={usuario.telefono} />
+              <Dato titulo="Carrera" valor={usuario.carrera} />
+            </dl>
+          </>
+        ) : (
+          <form onSubmit={guardar} noValidate className="space-y-4">
+            <div>
+              <label htmlFor="nombre" className={etiqueta}>Nombre</label>
+              <input id="nombre" value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} className={campo} />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="telefono" className={etiqueta}>Teléfono</label>
+                <input
+                  id="telefono"
+                  value={form.telefono}
+                  inputMode="numeric"
+                  maxLength={10}
+                  onChange={(e) => setForm({ ...form, telefono: e.target.value })}
+                  className={campo}
+                />
+              </div>
+              <div>
+                <label htmlFor="carrera" className={etiqueta}>Carrera</label>
+                <input id="carrera" value={form.carrera} onChange={(e) => setForm({ ...form, carrera: e.target.value })} className={campo} />
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
+                Guardar
+              </button>
+              <button type="button" onClick={() => setEditando(false)} className={botonSecundario}>Cancelar</button>
+            </div>
+          </form>
+        )}
+
+        {mensaje.texto && (
+          <p role="status" className={`mt-4 ${mensaje.error ? alertaError : alertaExito}`}>{mensaje.texto}</p>
+        )}
+      </div>
+
+      <div>
+        <h2 className="mb-3 text-lg font-semibold text-slate-800">Calificaciones recibidas</h2>
+
+        {cargando && <Cargando mensaje="Cargando calificaciones..." />}
+        <MensajeError error={errorCal} />
+        {!cargando && !errorCal && calificaciones.length === 0 && (
+          <SinResultados
+            titulo="Todavía no tienes calificaciones"
+            descripcion="Aparecen cuando terminas un viaje y te califican."
+          />
+        )}
+
+        {!cargando && (
+          <ul className="space-y-3">
+            {calificaciones.map((c) => (
+              <li key={c._id} className="rounded-xl border border-slate-200 bg-white p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-medium text-slate-800">{c.autor?.nombre || 'Estudiante'}</span>
+                  <Estrellas valor={c.puntuacion} tamano="text-base" />
+                </div>
+                {c.comentario && <p className="mt-1 text-sm text-slate-600">"{c.comentario}"</p>}
+                {c.viaje && <p className="mt-1 text-xs text-slate-500">{c.viaje.origen} → {c.viaje.destino}</p>}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {paginacion.totalPages > 1 && (
+          <div className="mt-4 flex items-center justify-center gap-3 text-sm">
+            <button type="button" disabled={pagina <= 1} onClick={() => cambiarPagina(pagina - 1)} className={`${botonSecundario} disabled:opacity-40`}>
+              Anterior
+            </button>
+            <span className="text-slate-600">Página {paginacion.page} de {paginacion.totalPages}</span>
+            <button type="button" disabled={pagina >= paginacion.totalPages} onClick={() => cambiarPagina(pagina + 1)} className={`${botonSecundario} disabled:opacity-40`}>
+              Siguiente
+            </button>
           </div>
-        </form>
-      )}
-
-      {mensaje.texto && <p style={{ color: mensaje.error ? 'crimson' : 'green' }}>{mensaje.texto}</p>}
-
-      <h3>Calificaciones recibidas</h3>
-      {cargando && <p>Cargando calificaciones...</p>}
-      {errorCal && <p style={{ color: 'crimson' }}>{errorCal}</p>}
-      {!cargando && !errorCal && calificaciones.length === 0 && (
-        <p>Todavía no tienes calificaciones. Aparecen cuando terminas un viaje.</p>
-      )}
-
-      {!cargando && calificaciones.map((c) => (
-        <div key={c._id} style={tarjeta}>
-          <p>{estrellas(c.puntuacion)} — <strong>{c.autor?.nombre || 'Estudiante'}</strong></p>
-          {c.comentario && <p>"{c.comentario}"</p>}
-          {c.viaje && <p style={{ fontSize: '0.85rem' }}>{c.viaje.origen} → {c.viaje.destino}</p>}
-        </div>
-      ))}
-
-      {paginacion.totalPages > 1 && (
-        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-          <button type="button" disabled={pagina <= 1} onClick={() => cambiarPagina(pagina - 1)}>Anterior</button>
-          <span>Página {paginacion.page} de {paginacion.totalPages}</span>
-          <button type="button" disabled={pagina >= paginacion.totalPages} onClick={() => cambiarPagina(pagina + 1)}>Siguiente</button>
-        </div>
-      )}
+        )}
+      </div>
     </section>
   );
 }

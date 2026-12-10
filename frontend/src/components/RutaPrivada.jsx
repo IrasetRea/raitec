@@ -1,5 +1,6 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { Cargando } from './EstadoVista';
 
 // Envuelve una página que necesita sesión.
 // Si no hay sesión, manda al login y recuerda a dónde quería ir.
@@ -8,7 +9,7 @@ export default function RutaPrivada({ children }) {
   const location = useLocation();
 
   if (cargando) {
-    return <p style={{ padding: '1.5rem' }}>Revisando tu sesión...</p>;
+    return <Cargando mensaje="Revisando tu sesión..." />;
   }
 
   if (!usuario) {

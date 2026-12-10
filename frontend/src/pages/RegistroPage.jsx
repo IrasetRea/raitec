@@ -1,10 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-
-const caja = { padding: '1.5rem', maxWidth: '480px', margin: '0 auto' };
-const campo = { display: 'flex', flexDirection: 'column', gap: '0.25rem', marginBottom: '0.75rem' };
-const errorCampo = { color: 'crimson', fontSize: '0.85rem' };
+import { alertaError, botonPrincipal, campo, errorCampo, etiqueta, tarjeta } from '../components/ui';
 
 const VACIO = { nombre: '', numeroControl: '', correo: '', telefono: '', carrera: '', password: '', confirmar: '' };
 
@@ -57,10 +54,10 @@ export default function RegistroPage() {
   }
 
   // Ayuda para no repetir el mismo bloque de cada campo
-  function input(nombre, etiqueta, tipo = 'text', extra = {}) {
+  function input(nombre, texto, tipo = 'text', extra = {}) {
     return (
-      <div style={campo}>
-        <label htmlFor={nombre}>{etiqueta}</label>
+      <div>
+        <label htmlFor={nombre} className={etiqueta}>{texto}</label>
         <input
           id={nombre}
           type={tipo}
@@ -69,33 +66,45 @@ export default function RegistroPage() {
           onChange={cambiar}
           aria-invalid={Boolean(errores[nombre])}
           aria-describedby={errores[nombre] ? `${nombre}-error` : undefined}
+          className={campo}
           {...extra}
         />
-        {errores[nombre] && <span id={`${nombre}-error`} style={errorCampo}>{errores[nombre]}</span>}
+        {errores[nombre] && <span id={`${nombre}-error`} className={errorCampo}>{errores[nombre]}</span>}
       </div>
     );
   }
 
   return (
-    <section style={caja}>
-      <h2>Crear cuenta</h2>
-      <p>Solo para estudiantes del Tec Purísima.</p>
-      <form onSubmit={enviar} noValidate>
-        {input('nombre', 'Nombre completo', 'text', { autoComplete: 'name' })}
-        {input('numeroControl', 'Número de control')}
-        {input('correo', 'Correo', 'email', { autoComplete: 'email' })}
-        {input('telefono', 'Teléfono (WhatsApp, 10 dígitos)', 'tel', { inputMode: 'numeric', maxLength: 10 })}
-        {input('carrera', 'Carrera')}
-        {input('password', 'Contraseña', 'password', { autoComplete: 'new-password' })}
-        {input('confirmar', 'Confirmar contraseña', 'password', { autoComplete: 'new-password' })}
+    <section className="mx-auto max-w-lg px-4 py-10">
+      <div className={tarjeta}>
+        <h1 className="text-2xl font-bold text-slate-800">Crear cuenta</h1>
+        <p className="mt-1 text-sm text-slate-500">Solo para estudiantes del Tec Purísima.</p>
 
-        {error && <p style={{ color: 'crimson' }}>{error}</p>}
+        <form onSubmit={enviar} noValidate className="mt-6 space-y-4">
+          {input('nombre', 'Nombre completo', 'text', { autoComplete: 'name' })}
+          <div className="grid gap-4 sm:grid-cols-2">
+            {input('numeroControl', 'Número de control')}
+            {input('telefono', 'Teléfono (WhatsApp)', 'tel', { inputMode: 'numeric', maxLength: 10 })}
+          </div>
+          {input('correo', 'Correo', 'email', { autoComplete: 'email' })}
+          {input('carrera', 'Carrera')}
+          <div className="grid gap-4 sm:grid-cols-2">
+            {input('password', 'Contraseña', 'password', { autoComplete: 'new-password' })}
+            {input('confirmar', 'Confirmar contraseña', 'password', { autoComplete: 'new-password' })}
+          </div>
 
-        <button type="submit" disabled={enviando}>
-          {enviando ? 'Creando cuenta...' : 'Registrarme'}
-        </button>
-      </form>
-      <p>¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link></p>
+          {error && <p role="alert" className={alertaError}>{error}</p>}
+
+          <button type="submit" disabled={enviando} className={botonPrincipal}>
+            {enviando ? 'Creando cuenta...' : 'Registrarme'}
+          </button>
+        </form>
+
+        <p className="mt-6 text-center text-sm text-slate-600">
+          ¿Ya tienes cuenta?{' '}
+          <Link to="/login" className="font-medium text-indigo-600 hover:underline">Inicia sesión</Link>
+        </p>
+      </div>
     </section>
   );
 }
