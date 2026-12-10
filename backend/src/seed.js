@@ -39,7 +39,7 @@ async function ejecutarSeed() {
     const usuarios = await Usuario.insertMany([
       {
         nombre: 'Cinthia Paola García',
-        numeroControl: '23110341',
+        numeroControl: 'RS23110341',
         correo: 'cinthia@raitec.edu.mx',
         password: passwordHash,
         carrera: 'Ingeniería Informática',
@@ -47,7 +47,7 @@ async function ejecutarSeed() {
       },
       {
         nombre: 'Guadalupe Iraset Rea',
-        numeroControl: '21110001',
+        numeroControl: 'RS23110155',
         correo: 'guadalupe@raitec.edu.mx',
         password: passwordHash,
         carrera: 'Ingeniería Informática',
@@ -126,11 +126,36 @@ async function ejecutarSeed() {
       };
     });
 
+    // Viajes para la demostración en clase:
+    // 2 de HOY (se pueden apartar e iniciar hoy) y 1 de AYER ya finalizado (ya tiene calificaciones)
+    const diaUTC = (desfase) => new Date(Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + desfase));
+    viajesData.push(
+      {
+        conductor: usuarios[1]._id, vehiculo: vehiculos[1]._id,
+        origen: 'ITSP (Tecnológico de Purísima)', destino: 'Centro San Francisco del Rincón',
+        fecha: diaUTC(0), horaSalida: '18:00', precio: 25, lugaresDisponibles: 3, estado: 'programado',
+      },
+      {
+        conductor: usuarios[2]._id, vehiculo: vehiculos[2]._id,
+        origen: 'ITSP (Tecnológico de Purísima)', destino: 'Plaza Mayor León',
+        fecha: diaUTC(0), horaSalida: '19:30', precio: 45, lugaresDisponibles: 4, estado: 'programado',
+      },
+      {
+        conductor: usuarios[1]._id, vehiculo: vehiculos[1]._id,
+        origen: 'Jardín Principal Purísima del Rincón', destino: 'ITSP (Tecnológico de Purísima)',
+        fecha: diaUTC(-1), horaSalida: '07:00', precio: 20, lugaresDisponibles: 1, estado: 'finalizado',
+      }
+    );
+
     const viajesCreados = await Viaje.insertMany(viajesData);
+    const viajeFinalizado = viajesCreados[viajesCreados.length - 1];
 
     await Reserva.insertMany([
       { viaje: viajesCreados[0]._id, pasajero: usuarios[1]._id, estado: 'activa' },
       { viaje: viajesCreados[1]._id, pasajero: usuarios[2]._id, estado: 'activa' },
+      // viaje de ayer: Cinthia y Luis viajaron con Guadalupe
+      { viaje: viajeFinalizado._id, pasajero: usuarios[0]._id, estado: 'completada' },
+      { viaje: viajeFinalizado._id, pasajero: usuarios[3]._id, estado: 'completada' },
     ]);
 
     await Promise.all([
@@ -138,7 +163,17 @@ async function ejecutarSeed() {
       Viaje.findByIdAndUpdate(viajesCreados[1]._id, { $inc: { lugaresDisponibles: -1 } }),
     ]);
 
-    console.log('Seed completado: 4 usuarios, 4 vehículos, 20 viajes y 2 reservas creados.');
+    // Calificaciones del viaje finalizado (Luis todavía no califica, para mostrarlo en clase)
+    await Calificacion.insertMany([
+      { viaje: viajeFinalizado._id, autor: usuarios[0]._id, calificado: usuarios[1]._id, puntuacion: 5, comentario: 'Muy puntual y maneja con cuidado.' },
+      { viaje: viajeFinalizado._id, autor: usuarios[1]._id, calificado: usuarios[0]._id, puntuacion: 5, comentario: 'Llegó a tiempo al punto de encuentro.' },
+    ]);
+    await Promise.all([
+      Usuario.findByIdAndUpdate(usuarios[1]._id, { calificacionPromedio: 5, totalCalificaciones: 1 }),
+      Usuario.findByIdAndUpdate(usuarios[0]._id, { calificacionPromedio: 5, totalCalificaciones: 1 }),
+    ]);
+
+    console.log(`Seed completado: 4 usuarios, 4 vehículos, ${viajesCreados.length} viajes, 4 reservas y 2 calificaciones.`);
     process.exit(0);
   } catch (error) {
     console.error('Error ejecutando seed:', error.message);

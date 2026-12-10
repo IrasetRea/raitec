@@ -25,7 +25,7 @@ const actualizarViajeSchema = Joi.object({
     .messages({ 'string.pattern.base': 'horaSalida debe tener formato HH:MM (ej. 10:45)' }),
   precio: Joi.number().min(0),
   lugaresDisponibles: Joi.number().integer().min(0).max(8),
-  estado: Joi.string().valid('programado', 'en_curso', 'finalizado', 'cancelado'),
+  // El estado NO se edita aquí: solo con PATCH /viajes/:id/estado (respeta el orden del viaje)
   vehiculo: objectId,
 }).min(1);
 
