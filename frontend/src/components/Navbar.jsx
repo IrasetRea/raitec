@@ -28,6 +28,7 @@ export default function Navbar() {
         <>
           <Link to="/viajes/nuevo">Publicar viaje</Link>
           <Link to="/vehiculos">Mis vehículos</Link>
+          <Link to="/mis-reservas">Mis reservas</Link>
         </>
       )}
 

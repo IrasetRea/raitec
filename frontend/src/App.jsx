@@ -11,6 +11,7 @@ import VehiculosPage from './pages/VehiculosPage';
 import LoginPage from './pages/LoginPage';
 import RegistroPage from './pages/RegistroPage';
 import PerfilPage from './pages/PerfilPage';
+import MisReservas from './pages/MisReservas';
 
 export default function App() {
   return (
@@ -30,6 +31,7 @@ export default function App() {
           <Route path="/viajes/:id/editar" element={<RutaPrivada><ViajeFormPage /></RutaPrivada>} />
           <Route path="/vehiculos" element={<RutaPrivada><VehiculosPage /></RutaPrivada>} />
           <Route path="/perfil" element={<RutaPrivada><PerfilPage /></RutaPrivada>} />
+          <Route path="/mis-reservas" element={<RutaPrivada><MisReservas /></RutaPrivada>} />
 
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

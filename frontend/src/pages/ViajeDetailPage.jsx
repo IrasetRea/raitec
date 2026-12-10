@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { cambiarEstadoViaje, eliminarViaje, obtenerViaje } from '../services/viajes.service';
+import { crearReserva } from '../services/reservas.service';
 
 export default function ViajeDetailPage() {
   const { id } = useParams();
@@ -13,6 +14,8 @@ export default function ViajeDetailPage() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   const [mensajeAccion, setMensajeAccion] = useState('');
+  const [reservando, setReservando] = useState(false);
+  const [errorReserva, setErrorReserva] = useState('');
 
   useEffect(() => {
     let activo = true;
@@ -31,6 +34,19 @@ export default function ViajeDetailPage() {
     cargar();
     return () => { activo = false; };
   }, [id]);
+
+  const handleApartar = async () => {
+    try {
+      setReservando(true);
+      setErrorReserva('');
+      await crearReserva(viaje._id || id);
+      navigate('/mis-reservas');
+    } catch (err) {
+      setErrorReserva(err.message || 'No se pudo apartar el lugar.');
+    } finally {
+      setReservando(false);
+    }
+  };
 
   async function handleEstado(nuevoEstado) {
     setMensajeAccion('');
@@ -60,6 +76,11 @@ export default function ViajeDetailPage() {
 
   const esConductor = Boolean(usuarioId && String(viaje.conductorId) === String(usuarioId));
   const viajeCerrado = ['finalizado', 'cancelado'].includes(viaje.estado);
+  const puedeReservar =
+    Boolean(usuarioId) &&
+    !esConductor &&
+    viaje.estado === 'programado' &&
+    viaje.lugaresDisponibles > 0;
 
   return (
     <section style={{ padding: '1.5rem', maxWidth: '700px', margin: '0 auto' }}>
@@ -71,6 +92,21 @@ export default function ViajeDetailPage() {
       <p><strong>Estado:</strong> {viaje.estado}</p>
       <p><strong>Conductor:</strong> {viaje.conductorNombre} ({viaje.conductorTelefono})</p>
       <p><strong>Vehículo:</strong> {viaje.vehiculoEtiqueta}</p>
+
+      {errorReserva && <p style={{ color: 'crimson' }}>{errorReserva}</p>}
+
+      {puedeReservar && (
+        <div style={{ margin: '1rem 0' }}>
+          <button
+            type="button"
+            onClick={handleApartar}
+            disabled={reservando}
+            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+          >
+            {reservando ? 'Apartando lugar...' : 'Apartar lugar'}
+          </button>
+        </div>
+      )}
 
       {mensajeAccion && <p style={{ color: 'crimson' }}>{mensajeAccion}</p>}
 
