@@ -63,7 +63,7 @@ Carga los datos de prueba. **Ojo: borra todo lo que haya en la base.**
 npm run seed
 ```
 
-Crea 4 usuarios, 4 vehículos, 20 viajes y 2 reservas. Cuentas de prueba, todas con la contraseña `Password123!`:
+Crea 4 usuarios, 4 vehículos, 23 viajes (2 de hoy y 1 de ayer ya finalizado), 4 reservas y 2 calificaciones. Cuentas de prueba, todas con la contraseña `Password123!`:
 
 - `cinthia@raitec.edu.mx`
 - `guadalupe@raitec.edu.mx`
