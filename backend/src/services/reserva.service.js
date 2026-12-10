@@ -77,6 +77,13 @@ async function crear(pasajeroId, { viaje: viajeId }) {
     throw httpError(409, 'Solo se pueden reservar viajes programados');
   }
 
+  const ahora = new Date();
+  const hoy = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}-${String(ahora.getDate()).padStart(2, '0')}`;
+  const fechaViaje = new Date(viaje.fecha).toISOString().slice(0, 10);
+  if (fechaViaje < hoy) {
+    throw httpError(409, 'No puedes reservar un viaje cuya fecha ya pasó');
+  }
+
   const yaReservado = await Reserva.exists({
     viaje: viajeId,
     pasajero: pasajeroId,
