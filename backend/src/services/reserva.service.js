@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const Reserva = require('../models/reserva.model');
 const Viaje = require('../models/viaje.model');
 const httpError = require('../utils/httpError');
+const { salidaYaPaso } = require('../utils/fechas');
 
 const POPULATE = [
   { path: 'pasajero', select: 'nombre carrera telefono calificacionPromedio' },
@@ -77,11 +78,8 @@ async function crear(pasajeroId, { viaje: viajeId }) {
     throw httpError(409, 'Solo se pueden reservar viajes programados');
   }
 
-  const ahora = new Date();
-  const hoy = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}-${String(ahora.getDate()).padStart(2, '0')}`;
-  const fechaViaje = new Date(viaje.fecha).toISOString().slice(0, 10);
-  if (fechaViaje < hoy) {
-    throw httpError(409, 'No puedes reservar un viaje cuya fecha ya pasó');
+  if (salidaYaPaso(viaje.fecha, viaje.horaSalida)) {
+    throw httpError(409, 'No puedes reservar un viaje cuya hora de salida ya pasó');
   }
 
   const yaReservado = await Reserva.exists({

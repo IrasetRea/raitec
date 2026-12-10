@@ -3,6 +3,7 @@ const Viaje = require('../models/viaje.model');
 const Vehiculo = require('../models/vehiculo.model');
 const Usuario = require('../models/usuario.model');
 const httpError = require('../utils/httpError');
+const { diaDelViaje, hoyLocal, salidaYaPaso } = require('../utils/fechas');
 
 function validarId(id) {
   if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -113,6 +114,9 @@ async function crearViaje(datos) {
   if (datos.lugaresDisponibles > vehiculo.numeroAsientos) {
     throw httpError(400, 'Los lugares disponibles no pueden superar los asientos del vehículo');
   }
+  if (salidaYaPaso(datos.fecha, datos.horaSalida)) {
+    throw httpError(400, 'La fecha y hora de salida ya pasaron; elige una fecha futura');
+  }
 
   const nuevo = await Viaje.create(datos);
   return obtenerViajePorId(nuevo._id);
@@ -126,6 +130,14 @@ async function actualizarViaje(id, datos, usuarioId) {
   }
   if (usuarioId && String(viaje.conductor) !== String(usuarioId)) {
     throw httpError(403, 'Solo el conductor puede editar este viaje');
+  }
+
+  if (viaje.estado !== 'programado') {
+    throw httpError(409, 'Solo se pueden editar viajes programados');
+  }
+  if ((datos.fecha || datos.horaSalida) &&
+      salidaYaPaso(datos.fecha || viaje.fecha, datos.horaSalida || viaje.horaSalida)) {
+    throw httpError(400, 'La fecha y hora de salida ya pasaron; elige una fecha futura');
   }
 
   if (datos.vehiculo) {
@@ -155,6 +167,22 @@ async function cambiarEstadoViaje(id, nuevoEstado, usuarioId) {
 
   if (['finalizado', 'cancelado'].includes(viaje.estado)) {
     throw httpError(409, `No se puede cambiar el estado de un viaje ${viaje.estado}`);
+  }
+
+  // Orden del viaje: programado -> en_curso -> finalizado (o programado -> cancelado)
+  if (nuevoEstado === 'en_curso') {
+    if (viaje.estado !== 'programado') {
+      throw httpError(409, 'El viaje ya está en curso');
+    }
+    if (diaDelViaje(viaje.fecha) > hoyLocal()) {
+      throw httpError(409, 'Solo puedes iniciar el viaje el día de la salida');
+    }
+  }
+  if (nuevoEstado === 'finalizado' && viaje.estado !== 'en_curso') {
+    throw httpError(409, 'Primero inicia el viaje; solo se puede finalizar un viaje en curso');
+  }
+  if (nuevoEstado === 'cancelado' && viaje.estado !== 'programado') {
+    throw httpError(409, 'Solo se puede cancelar un viaje que todavía no inicia');
   }
 
   viaje.estado = nuevoEstado;
