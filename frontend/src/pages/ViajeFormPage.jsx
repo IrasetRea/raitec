@@ -72,6 +72,10 @@ export default function ViajeFormPage() {
       setError('La fecha y hora de salida ya pasaron; elige una fecha futura.');
       return;
     }
+    if (!Number.isInteger(lugares) || lugares < 1) {
+      setError('Los lugares disponibles deben ser al menos 1.');
+      return;
+    }
     if (precio < 0) {
       setError('El precio no puede ser negativo.');
       return;
@@ -124,7 +128,7 @@ export default function ViajeFormPage() {
               <Link to="/vehiculos" className="font-bold">Ir a Mis vehículos</Link>
             </p>
           ) : (
-            <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
+            <form onSubmit={handleSubmit} noValidate className="grid gap-4 sm:grid-cols-2">
               {campoForm('origen', 'Origen', { placeholder: 'Origen (ej. Edificio D)' })}
               {campoForm('destino', 'Destino', { placeholder: 'Destino (ej. Centro San Francisco)' })}
               {campoForm('fecha', 'Fecha', { type: 'date', min: new Date().toLocaleDateString('en-CA') })}
