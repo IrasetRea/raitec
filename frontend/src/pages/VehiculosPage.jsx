@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import {
   actualizarVehiculo,
@@ -6,6 +6,8 @@ import {
   eliminarVehiculo,
   listarVehiculos,
 } from '../services/vehiculos.service';
+import { Cargando, MensajeError, SinResultados } from '../components/EstadoVista';
+import { botonPeligro, botonPrincipal, botonSecundario, campo, etiqueta, tarjeta } from '../components/ui';
 
 const inicial = { marca: '', modelo: '', color: '', placas: '', numeroAsientos: '4' };
 
@@ -19,23 +21,29 @@ export default function VehiculosPage() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
 
-  const cargar = useCallback(async () => {
-    if (!usuarioId) return;
-    setCargando(true);
-    setError('');
-    try {
-      const data = await listarVehiculos(usuarioId);
-      setVehiculos(data);
-    } catch (err) {
-      setError(err.message || 'Error al cargar vehículos');
-    } finally {
-      setCargando(false);
-    }
-  }, [usuarioId]);
+  // "recarga" cambia cada vez que guardamos o eliminamos un vehículo,
+  // así el useEffect vuelve a pedir la lista al backend
+  const [recarga, setRecarga] = useState(0);
 
   useEffect(() => {
+    if (!usuarioId) return;
+    let activo = true;
+    async function cargar() {
+      try {
+        const data = await listarVehiculos(usuarioId);
+        if (activo) {
+          setVehiculos(data);
+          setError('');
+        }
+      } catch (err) {
+        if (activo) setError(err.message || 'Error al cargar vehículos');
+      } finally {
+        if (activo) setCargando(false);
+      }
+    }
     cargar();
-  }, [cargar]);
+    return () => { activo = false; };
+  }, [usuarioId, recarga]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -54,7 +62,7 @@ export default function VehiculosPage() {
       }
       setForm(inicial);
       setEditId(null);
-      await cargar();
+      setRecarga((n) => n + 1);
     } catch (err) {
       setError(err.message);
     }
@@ -65,67 +73,115 @@ export default function VehiculosPage() {
     setError('');
     try {
       await eliminarVehiculo(id);
-      await cargar();
+      setRecarga((n) => n + 1);
     } catch (err) {
       setError(err.message);
     }
   }
 
+  // Un campo del formulario con su etiqueta
+  // (es una función normal, no un componente, para que el input no pierda el foco)
+  function campoForm(nombre, texto, props = {}) {
+    return (
+      <label className="block">
+        <span className={etiqueta}>{texto}</span>
+        <input
+          {...props}
+          placeholder={props.placeholder || texto}
+          value={form[nombre]}
+          onChange={(e) => setForm({ ...form, [nombre]: e.target.value })}
+          className={campo}
+          required
+        />
+      </label>
+    );
+  }
+
   return (
-    <section style={{ padding: '1.5rem', maxWidth: '800px', margin: '0 auto' }}>
-      <h2>Mis vehículos</h2>
-      {error && <p style={{ color: 'crimson' }}>{error}</p>}
+    <section className="mx-auto grid max-w-6xl gap-6 px-4 py-8 md:px-8 lg:grid-cols-[340px_1fr]">
+      <div>
+        <h1 className="text-3xl">Mis vehículos</h1>
+        <p className="mt-1 font-texto text-sm text-slate-600">Registra el carro con el que vas a dar raite.</p>
 
-      <form onSubmit={handleSubmit} style={{ display: 'grid', gap: '0.5rem', maxWidth: '400px', marginBottom: '1.5rem' }}>
-        <input placeholder="Marca (ej. Nissan)" value={form.marca} onChange={(e) => setForm({ ...form, marca: e.target.value })} required />
-        <input placeholder="Modelo (ej. Versa)" value={form.modelo} onChange={(e) => setForm({ ...form, modelo: e.target.value })} required />
-        <input placeholder="Color" value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })} required />
-        <input placeholder="Placas" value={form.placas} onChange={(e) => setForm({ ...form, placas: e.target.value })} required />
-        <input type="number" min="1" max="8" placeholder="Asientos" value={form.numeroAsientos} onChange={(e) => setForm({ ...form, numeroAsientos: e.target.value })} required />
-        <div style={{ display: 'flex', gap: '0.5rem' }}>
-          <button type="submit">{editId ? 'Actualizar vehículo' : 'Registrar vehículo'}</button>
-          {editId && (
-            <button
-              type="button"
-              onClick={() => {
-                setEditId(null);
-                setForm(inicial);
-              }}
-            >
-              Cancelar
+        <form onSubmit={handleSubmit} className={`${tarjeta} mt-4 space-y-3`}>
+          <h2>{editId ? 'Editar vehículo' : 'Nuevo vehículo'}</h2>
+          {campoForm('marca', 'Marca', { placeholder: 'Marca (ej. Nissan)' })}
+          {campoForm('modelo', 'Modelo', { placeholder: 'Modelo (ej. Versa)' })}
+          <div className="grid grid-cols-2 gap-3">
+            {campoForm('color', 'Color')}
+            {campoForm('placas', 'Placas')}
+          </div>
+          {campoForm('numeroAsientos', 'Asientos', { type: 'number', min: '1', max: '8' })}
+          <div className="flex gap-2 pt-1">
+            <button type="submit" className={botonPrincipal}>
+              {editId ? 'Actualizar vehículo' : 'Registrar vehículo'}
             </button>
-          )}
-        </div>
-      </form>
-
-      {cargando && <p>Cargando vehículos...</p>}
-      {!cargando && vehiculos.length === 0 && <p>No tienes vehículos registrados todavía.</p>}
-
-      <ul style={{ display: 'grid', gap: '0.75rem', listStyle: 'none', padding: 0 }}>
-        {vehiculos.map((v) => (
-          <li key={v.id} style={{ border: '1px solid #ccc', padding: '0.75rem', borderRadius: '8px' }}>
-            <strong>{v.etiqueta}</strong> — {v.numeroAsientos} asientos
-            <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem' }}>
+            {editId && (
               <button
                 type="button"
+                className={botonSecundario}
                 onClick={() => {
-                  setEditId(v.id);
-                  setForm({
-                    marca: v.marca,
-                    modelo: v.modelo,
-                    color: v.color,
-                    placas: v.placas,
-                    numeroAsientos: String(v.numeroAsientos),
-                  });
+                  setEditId(null);
+                  setForm(inicial);
                 }}
               >
-                Editar
+                Cancelar
               </button>
-              <button type="button" onClick={() => handleEliminar(v.id)}>Eliminar</button>
-            </div>
-          </li>
-        ))}
-      </ul>
+            )}
+          </div>
+        </form>
+      </div>
+
+      <div className="lg:pt-14">
+        <MensajeError error={error} />
+        {cargando && <Cargando mensaje="Cargando vehículos..." />}
+        {!cargando && vehiculos.length === 0 && (
+          <SinResultados titulo="Aún no tienes vehículos" descripcion="Registra uno para poder publicar viajes." />
+        )}
+
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {vehiculos.map((v) => (
+            <li key={v.id} className="rounded-3xl bg-indigo-500 p-5 text-white shadow-md">
+              <p className="text-xl font-bold">{v.marca} {v.modelo}</p>
+              <div className="mt-3 grid grid-cols-3 gap-2 text-indigo-700">
+                <div className="rounded-lg bg-indigo-100 p-2">
+                  <p className="font-texto text-xs">Color</p>
+                  <p className="font-bold">{v.color}</p>
+                </div>
+                <div className="rounded-lg bg-indigo-100 p-2">
+                  <p className="font-texto text-xs">Placas</p>
+                  <p className="font-bold">{v.placas}</p>
+                </div>
+                <div className="rounded-lg bg-indigo-100 p-2">
+                  <p className="font-texto text-xs">Asientos</p>
+                  <p className="font-bold">{v.numeroAsientos}</p>
+                </div>
+              </div>
+              <div className="mt-4 flex gap-2">
+                <button
+                  type="button"
+                  className="rounded-md border border-indigo-800 bg-indigo-600 px-4 py-1.5 text-sm font-bold text-white hover:bg-indigo-700"
+                  onClick={() => {
+                    setEditId(v.id);
+                    setForm({
+                      marca: v.marca,
+                      modelo: v.modelo,
+                      color: v.color,
+                      placas: v.placas,
+                      numeroAsientos: String(v.numeroAsientos),
+                    });
+                  }}
+                >
+                  Editar
+                </button>
+                <button type="button" className={botonPeligro} onClick={() => handleEliminar(v.id)}>
+                  Eliminar
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }
