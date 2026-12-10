@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { cambiarEstadoViaje, eliminarViaje, obtenerViaje } from '../services/viajes.service';
 
 export default function ViajeDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { usuario } = useAuth();
+  const usuarioId = usuario?._id || usuario?.id;
+
   const [viaje, setViaje] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
@@ -54,6 +58,9 @@ export default function ViajeDetailPage() {
   if (error) return <p style={{ padding: '1.5rem', color: 'crimson' }}>{error}</p>;
   if (!viaje) return <p style={{ padding: '1.5rem' }}>Viaje no encontrado.</p>;
 
+  const esConductor = Boolean(usuarioId && String(viaje.conductorId) === String(usuarioId));
+  const viajeCerrado = ['finalizado', 'cancelado'].includes(viaje.estado);
+
   return (
     <section style={{ padding: '1.5rem', maxWidth: '700px', margin: '0 auto' }}>
       <Link to="/viajes">← Volver al listado</Link>
@@ -67,13 +74,21 @@ export default function ViajeDetailPage() {
 
       {mensajeAccion && <p style={{ color: 'crimson' }}>{mensajeAccion}</p>}
 
-      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '1rem' }}>
-        <Link to={`/viajes/${viaje.id}/editar`}>Editar viaje</Link>
-        <button type="button" onClick={() => handleEstado('en_curso')}>Iniciar viaje</button>
-        <button type="button" onClick={() => handleEstado('finalizado')}>Finalizar viaje</button>
-        <button type="button" onClick={() => handleEstado('cancelado')}>Cancelar viaje</button>
-        <button type="button" onClick={handleEliminar}>Eliminar viaje</button>
-      </div>
+      {esConductor && (
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '1rem' }}>
+          <Link to={`/viajes/${viaje.id}/editar`}>Editar viaje</Link>
+          <button type="button" disabled={viajeCerrado || viaje.estado === 'en_curso'} onClick={() => handleEstado('en_curso')}>
+            Iniciar viaje
+          </button>
+          <button type="button" disabled={viajeCerrado} onClick={() => handleEstado('finalizado')}>
+            Finalizar viaje
+          </button>
+          <button type="button" disabled={viajeCerrado} onClick={() => handleEstado('cancelado')}>
+            Cancelar viaje
+          </button>
+          <button type="button" onClick={handleEliminar}>Eliminar viaje</button>
+        </div>
+      )}
     </section>
   );
 }

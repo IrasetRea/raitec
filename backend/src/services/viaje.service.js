@@ -10,14 +10,18 @@ function validarId(id) {
   }
 }
 
+function escaparRegex(texto) {
+  return texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 async function listarViajes(query = {}) {
   const filtro = {};
 
   if (query.destino) {
-    filtro.destino = { $regex: query.destino.trim(), $options: 'i' };
+    filtro.destino = { $regex: escaparRegex(query.destino.trim()), $options: 'i' };
   }
   if (query.origen) {
-    filtro.origen = { $regex: query.origen.trim(), $options: 'i' };
+    filtro.origen = { $regex: escaparRegex(query.origen.trim()), $options: 'i' };
   }
   if (query.fecha) {
     const inicio = new Date(`${query.fecha}T00:00:00.000Z`);
