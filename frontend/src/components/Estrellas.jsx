@@ -22,7 +22,7 @@ export default function Estrellas({ valor = 0, onChange, tamano = 'text-lg' }) {
           aria-checked={valor === n}
           aria-label={`${n} ${n === 1 ? 'estrella' : 'estrellas'}`}
           onClick={() => onChange(n)}
-          className={`text-2xl transition hover:scale-110 ${n <= valor ? 'text-amber-400' : 'text-slate-300'}`}
+          className={`border-0 bg-transparent p-0 text-3xl shadow-none transition hover:scale-110 hover:bg-transparent ${n <= valor ? 'text-amber-400' : 'text-slate-300'}`}
         >
           ★
         </button>
