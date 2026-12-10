@@ -15,26 +15,6 @@ import MisReservas from './pages/MisReservas';
 
 export default function App() {
   return (
-<<<<<<< HEAD
-    <BrowserRouter>
-      <nav style={{ display: 'flex', gap: '1rem', padding: '1rem', borderBottom: '1px solid #ddd' }}>
-        <Link to="/">Inicio</Link>
-        <Link to="/viajes">Viajes</Link>
-        <Link to="/viajes/nuevo">Publicar viaje</Link>
-        <Link to="/vehiculos">Mis vehículos</Link>
-      </nav>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/viajes" element={<ViajesListPage />} />
-        <Route path="/viajes/nuevo" element={<ViajeFormPage />} />
-        <Route path="/viajes/:id" element={<ViajeDetailPage />} />
-        <Route path="/viajes/:id/editar" element={<ViajeFormPage />} />
-        <Route path="/vehiculos" element={<VehiculosPage />} />
-        <Route path="/mis-reservas" element={<RutaPrivada><MisReservas /></RutaPrivada>} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </BrowserRouter>
-=======
     <AuthProvider>
       <BrowserRouter>
         <Navbar />
@@ -51,11 +31,11 @@ export default function App() {
           <Route path="/viajes/:id/editar" element={<RutaPrivada><ViajeFormPage /></RutaPrivada>} />
           <Route path="/vehiculos" element={<RutaPrivada><VehiculosPage /></RutaPrivada>} />
           <Route path="/perfil" element={<RutaPrivada><PerfilPage /></RutaPrivada>} />
+          <Route path="/mis-reservas" element={<RutaPrivada><MisReservas /></RutaPrivada>} />
 
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
->>>>>>> main
   );
 }
