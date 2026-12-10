@@ -109,6 +109,11 @@ export default function ViajeDetailPage() {
       )}
 
       {mensajeAccion && <p style={{ color: 'crimson' }}>{mensajeAccion}</p>}
+      {usuarioId && viaje.estado === 'finalizado' && (
+        <p style={{ margin: '1rem 0' }}>
+          <Link to={`/viajes/${viaje.id}/calificar`}>Calificar a quienes viajaron</Link>
+        </p>
+      )}
 
       {esConductor && (
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '1rem' }}>
