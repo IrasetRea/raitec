@@ -4,8 +4,8 @@ import { useAuth } from '../context/AuthContext';
 
 // Estilo de cada enlace: resaltado cuando es la página actual
 const enlace = ({ isActive }) =>
-  `rounded-lg px-3 py-2 text-sm font-medium transition ${
-    isActive ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+  `rounded-lg px-3 py-2 text-sm font-bold transition hover:no-underline ${
+    isActive ? 'bg-white text-indigo-600 shadow-sm' : 'text-indigo-600 hover:bg-white/60'
   }`;
 
 export default function Navbar() {
@@ -42,7 +42,7 @@ export default function Navbar() {
       <button
         type="button"
         onClick={cerrarSesion}
-        className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+        className="rounded-full border border-indigo-700 bg-indigo-600 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-700"
       >
         Cerrar sesión
       </button>
@@ -53,7 +53,7 @@ export default function Navbar() {
       <Link
         to="/registro"
         onClick={cerrarMenu}
-        className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+        className="rounded-full border border-indigo-700 bg-indigo-600 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-700 hover:no-underline"
       >
         Registrarse
       </Link>
@@ -61,12 +61,14 @@ export default function Navbar() {
   );
 
   return (
-    <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
-      <nav className="mx-auto flex max-w-5xl items-center gap-2 px-4 py-3">
-        <Link to="/" className="mr-2 text-lg font-bold text-indigo-600">RaiTEC</Link>
+    <header className="sticky top-0 z-10 border-b border-white bg-gradient-to-r from-indigo-100 via-indigo-50 to-indigo-100 shadow-sm">
+      <nav className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-4 md:px-8">
+        <Link to="/" className="mr-4 text-3xl font-bold tracking-wide text-indigo-600 hover:no-underline">
+          RaiTEC
+        </Link>
 
         {/* Computadora: todo en una fila */}
-        <div className="hidden flex-1 items-center gap-1 md:flex">{enlaces}</div>
+        <div className="hidden flex-1 items-center justify-center gap-1 md:flex">{enlaces}</div>
         <div className="hidden items-center gap-2 md:flex">{cuenta}</div>
 
         {/* Celular: botón para abrir el menú */}
@@ -75,16 +77,16 @@ export default function Navbar() {
           onClick={() => setAbierto(!abierto)}
           aria-expanded={abierto}
           aria-label="Abrir menú"
-          className="ml-auto rounded-lg border border-slate-300 px-3 py-2 text-sm md:hidden"
+          className="ml-auto rounded-lg border border-indigo-700 bg-indigo-600 px-3 py-2 text-sm font-bold text-white md:hidden"
         >
           {abierto ? 'Cerrar' : 'Menú'}
         </button>
       </nav>
 
       {abierto && (
-        <div className="flex flex-col gap-1 border-t border-slate-200 px-4 py-3 md:hidden">
+        <div className="flex flex-col gap-1 border-t border-white px-4 py-3 md:hidden">
           {enlaces}
-          <div className="mt-2 flex flex-col gap-2 border-t border-slate-100 pt-2">{cuenta}</div>
+          <div className="mt-2 flex flex-col gap-2 border-t border-white pt-2">{cuenta}</div>
         </div>
       )}
     </header>
