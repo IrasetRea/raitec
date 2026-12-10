@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useAuth } from '../context/AuthContext';
 import {
   actualizarVehiculo,
   crearVehiculo,
@@ -9,34 +10,38 @@ import {
 const inicial = { marca: '', modelo: '', color: '', placas: '', numeroAsientos: '4' };
 
 export default function VehiculosPage() {
+  const { usuario } = useAuth();
+  const usuarioId = usuario?._id || usuario?.id;
+
   const [vehiculos, setVehiculos] = useState([]);
   const [form, setForm] = useState(inicial);
   const [editId, setEditId] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
 
-  async function cargar() {
+  const cargar = useCallback(async () => {
+    if (!usuarioId) return;
     setCargando(true);
     setError('');
     try {
-      const data = await listarVehiculos();
+      const data = await listarVehiculos(usuarioId);
       setVehiculos(data);
     } catch (err) {
       setError(err.message || 'Error al cargar vehículos');
     } finally {
       setCargando(false);
     }
-  }
+  }, [usuarioId]);
 
   useEffect(() => {
     cargar();
-  }, []);
+  }, [cargar]);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
-    if (!form.marca.trim() || !form.modelo.trim() || !form.placas.trim()) {
-      setError('Marca, modelo y placas son obligatorios.');
+    if (!form.marca.trim() || !form.modelo.trim() || !form.color.trim() || !form.placas.trim()) {
+      setError('Marca, modelo, color y placas son obligatorios.');
       return;
     }
 
@@ -77,11 +82,24 @@ export default function VehiculosPage() {
         <input placeholder="Color" value={form.color} onChange={(e) => setForm({ ...form, color: e.target.value })} required />
         <input placeholder="Placas" value={form.placas} onChange={(e) => setForm({ ...form, placas: e.target.value })} required />
         <input type="number" min="1" max="8" placeholder="Asientos" value={form.numeroAsientos} onChange={(e) => setForm({ ...form, numeroAsientos: e.target.value })} required />
-        <button type="submit">{editId ? 'Actualizar vehículo' : 'Registrar vehículo'}</button>
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <button type="submit">{editId ? 'Actualizar vehículo' : 'Registrar vehículo'}</button>
+          {editId && (
+            <button
+              type="button"
+              onClick={() => {
+                setEditId(null);
+                setForm(inicial);
+              }}
+            >
+              Cancelar
+            </button>
+          )}
+        </div>
       </form>
 
       {cargando && <p>Cargando vehículos...</p>}
-      {!cargando && vehiculos.length === 0 && <p>No hay vehículos registrados.</p>}
+      {!cargando && vehiculos.length === 0 && <p>No tienes vehículos registrados todavía.</p>}
 
       <ul style={{ display: 'grid', gap: '0.75rem', listStyle: 'none', padding: 0 }}>
         {vehiculos.map((v) => (
