@@ -15,7 +15,7 @@ export function MensajeError({ error, onReintentar }) {
       {onReintentar && (
         <button
           onClick={onReintentar}
-          className="mt-2 text-xs font-semibold underline hover:text-rose-900"
+          className="mt-2 border-rose-300 text-xs font-semibold text-rose-700 hover:bg-rose-100"
         >
           Intentar de nuevo
         </button>
@@ -26,7 +26,7 @@ export function MensajeError({ error, onReintentar }) {
 
 export function SinResultados({ titulo = 'Sin resultados', descripcion }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50 p-8 text-center my-4">
+    <div className="rounded-3xl bg-white p-8 text-center shadow-sm ring-1 ring-indigo-100 my-4">
       <p className="font-semibold text-slate-700">{titulo}</p>
       {descripcion && <p className="text-sm text-slate-500 mt-1">{descripcion}</p>}
     </div>

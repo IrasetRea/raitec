@@ -110,8 +110,8 @@ async function ejecutarSeed() {
     const viajesData = Array.from({ length: 20 }, (_, i) => {
       const ruta = destinosBase[i % destinosBase.length];
       const idxConductor = i % usuarios.length;
-      const fechaViaje = new Date(hoy);
-      fechaViaje.setDate(hoy.getDate() + Math.floor(i / 4) + 1);
+      // Día del viaje a las 00:00 UTC (igual que las fechas que llegan del formulario)
+      const fechaViaje = new Date(Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + Math.floor(i / 4) + 1));
 
       return {
         conductor: usuarios[idxConductor]._id,

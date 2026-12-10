@@ -18,7 +18,9 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <div className="flex min-h-screen flex-col">
         <Navbar />
+        <main className="flex-1">
         <Routes>
           {/* Públicas */}
           <Route path="/" element={<HomePage />} />
@@ -37,6 +39,12 @@ export default function App() {
 
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        </main>
+
+        <footer className="mt-10 border-t-4 border-indigo-500 bg-indigo-600 px-4 py-5 text-center text-sm text-white">
+          RaiTEC · Proyecto Tercer Parcial - Desarrollo de Aplicaciones Web · Tec Purísima
+        </footer>
+        </div>
       </BrowserRouter>
     </AuthProvider>
   );
